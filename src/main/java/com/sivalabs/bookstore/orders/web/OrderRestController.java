@@ -1,5 +1,6 @@
 package com.sivalabs.bookstore.orders.web;
 
+import com.sivalabs.bookstore.common.models.PagedResult;
 import com.sivalabs.bookstore.orders.domain.OrderNotFoundException;
 import com.sivalabs.bookstore.orders.domain.models.CreateOrderRequest;
 import com.sivalabs.bookstore.orders.domain.models.CreateOrderResponse;
@@ -47,5 +48,10 @@ class OrderRestController {
     @GetMapping
     List<OrderView> getOrders() {
         return orderService.findOrders();
+    }
+
+    @GetMapping("/test")
+    PagedResult<OrderView> getOrdersPaged() {
+        return null;
     }
 }
