@@ -4,8 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
 import com.sivalabs.bookstore.TestcontainersConfiguration;
-import com.sivalabs.bookstore.inventory.InventoryService;
-import com.sivalabs.bookstore.orders.domain.models.Customer;
+import com.sivalabs.bookstore.orders.domain.Customer;
 import com.sivalabs.bookstore.orders.domain.models.OrderCreatedEvent;
 
 import java.time.Duration;
@@ -16,8 +15,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Import;
+import org.springframework.modulith.test.ApplicationModuleTest;
+import org.springframework.modulith.test.Scenario;
 
-@SpringBootTest(webEnvironment = RANDOM_PORT)
+@ApplicationModuleTest(webEnvironment = RANDOM_PORT)
 @Import(TestcontainersConfiguration.class)
 class InventoryIntegrationTests {
 
@@ -28,14 +29,18 @@ class InventoryIntegrationTests {
     private InventoryService inventoryService;
 
     @Test
-    void handleOrderCreatedEvent() {
+    void handleOrderCreatedEvent(Scenario scenario) {
         var customer = new Customer("Siva", "siva@gmail.com", "9987654");
         var productCode = "P114";
         var event = new OrderCreatedEvent(UUID.randomUUID().toString(), productCode, 2, customer);
-        eventPublisher.publishEvent(event);
+//        eventPublisher.publishEvent(event);
+//
+//        Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
+//            assertThat(inventoryService.getStockLevel(productCode)).isEqualTo(598);
+//        });
 
-        Awaitility.await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
-            assertThat(inventoryService.getStockLevel(productCode)).isEqualTo(598);
-        });
+        scenario.publish(event)
+                .andWaitForStateChange(() -> inventoryService.getStockLevel(productCode) == 598)
+                .andVerify(result -> assertThat(result).isTrue());
     }
 }

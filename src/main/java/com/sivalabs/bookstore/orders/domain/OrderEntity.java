@@ -14,10 +14,6 @@ import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
-import com.sivalabs.bookstore.orders.domain.models.Customer;
-import com.sivalabs.bookstore.orders.domain.models.OrderItem;
-import com.sivalabs.bookstore.orders.domain.models.OrderStatus;
-
 @Entity
 @Table(name = "orders", schema = "orders")
 public class OrderEntity {

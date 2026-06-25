@@ -1,27 +1,36 @@
 package com.sivalabs.bookstore.orders.web;
 
 import com.sivalabs.bookstore.TestcontainersConfiguration;
-import com.sivalabs.bookstore.orders.domain.models.CreateOrderRequest;
-import com.sivalabs.bookstore.orders.domain.models.CreateOrderResponse;
-import com.sivalabs.bookstore.orders.domain.models.Customer;
-import com.sivalabs.bookstore.orders.domain.models.OrderItem;
+import com.sivalabs.bookstore.catalog.CatalogApi;
+import com.sivalabs.bookstore.catalog.Product;
+import com.sivalabs.bookstore.orders.domain.CreateOrderRequest;
+import com.sivalabs.bookstore.orders.domain.CreateOrderResponse;
+import com.sivalabs.bookstore.orders.domain.Customer;
+import com.sivalabs.bookstore.orders.domain.OrderItem;
 import com.sivalabs.bookstore.orders.domain.OrderService;
+import com.sivalabs.bookstore.orders.domain.models.OrderCreatedEvent;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.BDDMockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.modulith.test.ApplicationModuleTest;
+import org.springframework.modulith.test.AssertablePublishedEvents;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.boot.test.context.SpringBootTest.WebEnvironment.RANDOM_PORT;
 
-@SpringBootTest(webEnvironment = RANDOM_PORT)
+@ApplicationModuleTest(webEnvironment = RANDOM_PORT, mode = ApplicationModuleTest.BootstrapMode.DIRECT_DEPENDENCIES)
 @Import(TestcontainersConfiguration.class)
 @AutoConfigureMockMvc
 class OrderRestControllerTests {
@@ -32,8 +41,17 @@ class OrderRestControllerTests {
     @Autowired
     private OrderService orderService;
 
+    @MockitoBean
+    CatalogApi catalogApi;
+
+    @BeforeEach
+    void setUp() {
+        Product product = new Product("P100", "The Hunger Games", "", null, new BigDecimal("34.0"));
+        BDDMockito.given(catalogApi.getByCode("P100")).willReturn(Optional.of(product));
+    }
+
     @Test
-    void shouldCreateOrderSuccessfully() {
+    void shouldCreateOrderSuccessfully(AssertablePublishedEvents events) {
         MvcTestResult testResult = mockMvcTester.post().uri("/api/orders")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
@@ -54,6 +72,10 @@ class OrderRestControllerTests {
                         """)
                 .exchange();
         assertThat(testResult).hasStatus(HttpStatus.CREATED);
+        assertThat(events)
+                .contains(OrderCreatedEvent.class)
+                .matching(e -> e.customer().email(), "alyeqee@gmail.com")
+                .matching(OrderCreatedEvent::productCode, "P100");
     }
 
     @Test

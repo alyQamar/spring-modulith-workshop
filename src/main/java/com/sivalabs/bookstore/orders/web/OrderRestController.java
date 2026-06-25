@@ -2,10 +2,10 @@ package com.sivalabs.bookstore.orders.web;
 
 import com.sivalabs.bookstore.common.models.PagedResult;
 import com.sivalabs.bookstore.orders.domain.OrderNotFoundException;
-import com.sivalabs.bookstore.orders.domain.models.CreateOrderRequest;
-import com.sivalabs.bookstore.orders.domain.models.CreateOrderResponse;
-import com.sivalabs.bookstore.orders.domain.models.OrderDTO;
-import com.sivalabs.bookstore.orders.domain.models.OrderView;
+import com.sivalabs.bookstore.orders.domain.CreateOrderRequest;
+import com.sivalabs.bookstore.orders.domain.CreateOrderResponse;
+import com.sivalabs.bookstore.orders.domain.OrderDTO;
+import com.sivalabs.bookstore.orders.domain.OrderView;
 import com.sivalabs.bookstore.orders.domain.OrderService;
 import jakarta.validation.Valid;
 import java.util.List;

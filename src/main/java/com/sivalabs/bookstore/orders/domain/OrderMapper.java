@@ -2,10 +2,6 @@ package com.sivalabs.bookstore.orders.domain;
 
 import java.util.UUID;
 
-import com.sivalabs.bookstore.orders.domain.models.CreateOrderRequest;
-import com.sivalabs.bookstore.orders.domain.models.OrderDTO;
-import com.sivalabs.bookstore.orders.domain.models.OrderStatus;
-
 class OrderMapper {
 
     static OrderEntity convertToEntity(CreateOrderRequest request) {

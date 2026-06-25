@@ -1,4 +1,4 @@
-package com.sivalabs.bookstore.orders.domain.models;
+package com.sivalabs.bookstore.orders.domain;
 
 public enum OrderStatus {
     NEW,

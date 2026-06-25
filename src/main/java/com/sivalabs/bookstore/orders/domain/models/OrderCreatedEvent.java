@@ -1,6 +1,7 @@
 package com.sivalabs.bookstore.orders.domain.models;
 
-import org.springframework.modulith.NamedInterface;
+import com.sivalabs.bookstore.orders.domain.Customer;
+import org.jmolecules.event.annotation.Externalized;
 
-@NamedInterface
+@Externalized("BookStoreExchange::orders.new")
 public record OrderCreatedEvent(String orderNumber, String productCode, int quantity, Customer customer) {}

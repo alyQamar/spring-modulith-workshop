@@ -12,15 +12,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.sivalabs.bookstore.catalog.domain.ProductService;
-import com.sivalabs.bookstore.orders.domain.models.CreateOrderRequest;
-import com.sivalabs.bookstore.orders.domain.models.CreateOrderResponse;
 import com.sivalabs.bookstore.orders.domain.models.OrderCreatedEvent;
-import com.sivalabs.bookstore.orders.domain.models.OrderDTO;
-import com.sivalabs.bookstore.orders.domain.models.OrderView;
 
 @Service
-@Transactional
 public class OrderService {
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
@@ -35,6 +29,7 @@ public class OrderService {
         this.eventPublisher = eventPublisher;
     }
 
+    @Transactional
     public CreateOrderResponse createOrder(CreateOrderRequest request) {
         validate(request);
         OrderEntity newOrder = OrderMapper.convertToEntity(request);

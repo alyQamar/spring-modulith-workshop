@@ -1,4 +1,4 @@
-package com.sivalabs.bookstore.orders.domain.models;
+package com.sivalabs.bookstore.orders.domain;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
